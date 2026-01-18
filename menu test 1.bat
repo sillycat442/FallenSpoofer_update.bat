@@ -1,4 +1,28 @@
 @echo off
+setlocal
+
+:: === Auto Updater ===
+set "UPDATE_URL=https://raw.githubusercontent.com/USERNAME/REPO/main/FallenSpoofer.bat"
+set "TEMP_FILE=%temp%\FallenSpoofer_update.bat"
+
+echo Checking for updates...
+curl -s -o "%TEMP_FILE%" "%UPDATE_URL%"
+
+if not exist "%TEMP_FILE%" goto continue
+
+:: Compare file size (simple change detection)
+for %%A in ("%TEMP_FILE%") do set newSize=%%~zA
+for %%A in ("%~f0") do set oldSize=%%~zA
+
+if "%newSize%" NEQ "%oldSize%" (
+    echo New version found. Updating...
+
+    start "" cmd /c "ping 127.0.0.1 -n 3 >nul & move /y "%TEMP_FILE%" "%~f0" & start "" "%~f0""
+    exit
+)
+
+:continue
+
 title Fallen Spoofer - Initializing...
 
 :: --- Force Admin ---
@@ -270,6 +294,7 @@ if exist "%roblox1%" (
 echo.
 pause
 goto menu
+
 
 
 
